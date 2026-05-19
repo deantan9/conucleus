@@ -1,0 +1,50 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../lib/generated/prisma/client"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  childClerkId  String  @unique
+  parentClerkId String? @unique
+  joinCode      String  @unique
+
+  childEmail String
+  parentName String?
+  parentAge  Int?
+
+  healthData HealthData[]
+}
+
+model HealthData {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  familyId String
+  family   Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  date DateTime @db.Date
+
+  steps           Int?
+  sleepMinutes     Int?
+  heartRateAvg     Int?
+  spo2Avg          Float?
+  caloriesBurned   Int?
+  distanceMeters   Float?
+  respiratoryRate  Float?
+  bodyTemperature  Float?
+
+  rawData Json? @default(dbgenerated("NULL"))
+
+  @@unique([familyId, date])
+  @@index([familyId, date])
+}
